@@ -1,36 +1,52 @@
 # Technical Report: AlgodatLibrary
 
-## 1. Ringkasan Proyek
+| Metadata | Keterangan |
+| :--- | :--- |
+| **Nama Proyek** | AlgodatLibrary (`AlgoDat_Febry.jar`) |
+| **Penulis** | Muhammad Febryan Syach Fahlevi (`F1D02510082`) |
+| **Mata Kuliah** | Algoritma dan Struktur Data |
+| **Lingkungan** | Java SE 25 (`JDK 25.0.4.1`, tanpa dependensi eksternal) |
+| **Repository GitHub** | https://github.com/ShayaAkanLawan/Assigment-Febry_Library.git |
 
-**AlgodatLibrary** adalah pengemasan ulang seluruh implementasi struktur data dan algoritma dari proyek tugas mata kuliah Algoritma dan Struktur Data (`Algodat`) menjadi sebuah library Java modular yang mengikuti struktur standar package-per-direktori. Sebelumnya, setiap topik (`Expression Tree`, `Linkedlist`, `Queue`, `Short`, dan `Stack`) berdiri sebagai folder terpisah tanpa deklarasi `package`, memiliki duplikasi file (`Node.java`, `Stack.java`, `Queue.java`, `InfixToPostfix.java`), serta sebagian class masih bersifat *package-private*.
+---
 
-Melalui restrukturisasi ini, seluruh komponen inti dipisahkan ke dalam 6 package utama (`linkedlist`, `queue`, `stack`, `sorting`, `tree`, `graph`) dan 1 package pengujian (`demo`), dibuat `public` agar dapat di-import lintas package, serta dilengkapi dokumentasi `README.md` pada level root maupun per package dan laporan di `REPORT/`.
+## 1. Ringkasan Eksekutif
 
-## 2. Tujuan
+**AlgodatLibrary** adalah library struktur data dan algoritma berbahasa Java yang dirancang secara modular, *dependency-free*, dan siap pakai. Sebelumnya, seluruh implementasi tugas mata kuliah Algoritma dan Struktur Data (`Expression Tree`, `Linkedlist`, `Queue`, `Short`, `Stack`, dan `Graph`) tersimpan sebagai proyek terpisah tanpa deklarasi `package`, memiliki duplikasi kelas utilitas (`Node.java`, `Stack.java`, `Queue.java`, `InfixToPostfix.java`), serta sebagian kelas bersifat *package-private*.
 
-1. Menyatukan seluruh modul struktur data dan algoritma ke dalam satu library Java yang rapi dan terstruktur.
-2. Menghilangkan konflik nama class (seperti `Node` dan `LinkedList`) menggunakan *namespace* package Java.
-3. Menyediakan program demo terpisah (`demo/Main*.java`) untuk memvalidasi setiap modul secara mandiri.
-4. Memperbaiki bug pada implementasi awal agar library aman digunakan oleh kode eksternal.
+Melalui proses *refactoring* dan *packaging*, seluruh modul kini dikonsolidasikan ke dalam **6 package library utama** (`linkedlist`, `queue`, `stack`, `sorting`, `tree`, `graph`) dan **1 package pengujian** (`demo`), dilengkapi dokumentasi API ([API_DOCUMENTATION.md](../API_DOCUMENTATION.md)), dokumentasi per-package, serta distribusi artefak `.jar` (`AlgoDat_Febry.jar`) pada GitHub Releases.
+
+---
+
+## 2. Tujuan Perancangan
+
+1. **Modularitas & Enkapsulasi:** Mengorganisasi seluruh topik mata kuliah ke dalam *namespace* package Java yang bersih tanpa konflik nama class (seperti `linkedlist.Node`, `stack.Node`, `sorting.Node`, dan `tree.Node`).
+2. **Reusabilitas ADT:** Membuka aksesibilitas API publik (`public` class, constructor, dan method) agar dapat di-import dari proyek eksternal maupun dikemas menjadi `AlgoDat_Febry.jar`.
+3. **Kebenaran & Keandalan:** Memperbaiki bug pada implementasi awal (khususnya manajemen pointer `head`/`tail` pada `SinglyLinkedList`) dan memverifikasi setiap modul melalui program demo terpisah.
+4. **Dokumentasi Profesional:** Menyediakan dokumentasi teknis, API reference lengkap, serta laporan MIMSE dalam satu repositori terpadu.
+
+---
 
 ## 3. Arsitektur & Pemetaan Modul
 
 | Folder Asal | Package Target | Class yang Disertakan | Catatan Restrukturisasi |
 | :--- | :--- | :--- | :--- |
-| `Linkedlist/` | `linkedlist` | `Node`, `LinkedList`, `SinglyLinkedList`, `GenshinArchon` | Menggabungkan definisi `Node` yang sebelumnya duplikat, mengubah visibilitas class/method menjadi `public`, dan memisahkan `Main.java` ke `demo/MainLinkedList.java`. |
+| `Linkedlist/` | `linkedlist` | `Node`, `LinkedList`, `SinglyLinkedList`, `GenshinArchon` | Menyatukan definisi `Node`, membuka visibilitas API menjadi `public`, memperbaiki bug pointer, dan memisahkan `Main.java` ke `demo/MainLinkedList.java`. |
 | `Queue/` | `queue` | `Queue` | Mengambil implementasi `Queue` berbasis circular array; file duplikat (`Stack`, `Node`, `InfixToPostfix`) dipusatkan di package `stack`. |
 | `Stack/` | `stack` | `Node`, `Stack`, `InfixToPostfix` | Menjadikan field `Node` (`data`, `next`) `public` dan membungkus seluruh class ke package `stack`. |
-| `Short/` | `sorting` | `Node`, `LinkedList`, `Bubblesort`, `InsertionSort`, `MergeSort`, `QuickSort`, `SelectionSort`, `ShellSort` | Memisahkan `Node` dan `LinkedList` khusus `int` ke package `sorting` agar tidak bentrok dengan `linkedlist`. |
-| `Expression Tree/` | `tree` | `Node`, `InOrder`, `PreOrder`, `PostOrder` | Mengubah `data`, `left`, dan `right` pada `tree.Node` menjadi `public` agar tree dapat dibangun dari luar package `tree`. |
-| `Graph/` | `graph` | `Edge`, `GraphPeta` | Membungkus implementasi weighted undirected graph & Dijkstra ke package `graph`. |
-| `MIMSE/` | `REPORT/` | `MIMSE REPORT.pdf` | Menyertakan laporan MIMSE ke dalam repository library sesuai ketentuan. |
-| *(baru)* | `demo` | `MainLinkedList`, `MainQueue`, `MainStack`, `MainSort`, `MainTree`, `MainGraph` | Program demo untuk menguji seluruh API publik tiap package. |
+| `Short/` | `sorting` | `Node`, `LinkedList`, `Bubblesort`, `InsertionSort`, `MergeSort`, `QuickSort`, `SelectionSort`, `ShellSort` | Memisahkan `Node` dan `LinkedList` khusus `int` ke package `sorting` agar terisolasi dari `linkedlist`. |
+| `Expression Tree/` | `tree` | `Node`, `InOrder`, `PreOrder`, `PostOrder` | Mengubah `data`, `left`, dan `right` pada `tree.Node` menjadi `public` agar ekspresi tree dapat dibangun lintas package. |
+| `Graph/` | `graph` | `Edge`, `GraphPeta` | Membungkus implementasi weighted undirected graph & algoritma Dijkstra ke package `graph`. |
+| `MIMSE/` | `REPORT/` | `MIMSE REPORT.pdf`, `Technical Report.pdf` | Menyertakan laporan MIMSE dan Technical Report PDF ke dalam repositori sesuai ketentuan. |
+| *(baru)* | `demo` | `MainLinkedList`, `MainQueue`, `MainStack`, `MainSort`, `MainTree`, `MainGraph` | Suite program demo untuk memvalidasi seluruh API publik tiap package. |
+
+---
 
 ## 4. Rincian Implementasi & Analisis Kompleksitas
 
 ### 4.1 Package `linkedlist`
 - **`Node`**: Menyimpan `Object data` dan pointer `Node next`.
-- **`LinkedList` (abstract)**: Mendefinisikan kontrak dasar `isEmpty()`, `append(Object)`, `prepend(Object)`, `removeTail()`, `removeHead()`, dan `display()`.
+- **`LinkedList` (abstract)**: Kontrak ADT dasar (`isEmpty`, `append`, `prepend`, `removeTail`, `removeHead`, `display`).
 - **`SinglyLinkedList`**:
   - `append(Object)` & `prepend(Object)`: $O(1)$ berkat referensi `head` dan `tail`.
   - `insertAt(int, Object)`: $O(n)$ untuk traversal menuju indeks target.
@@ -39,16 +55,14 @@ Melalui restrukturisasi ini, seluruh komponen inti dipisahkan ke dalam 6 package
 - **`GenshinArchon`**: Subclass dari `SinglyLinkedList` dengan method helper `searchArchon(Object)`.
 
 ### 4.2 Package `queue`
-- **`Queue`**: Implementasi Circular Queue berbasis array `String[]` berkapasitas tetap (`capacity`).
+- **`Queue`**: Circular Queue berbasis array `String[]` berkapasitas tetap (`capacity`).
   - `enqueue(String)`, `dequeue()`, `peek()`, `isEmpty()`, `isFull()`, `getSize()`: $O(1)$.
   - `display()`: $O(n)$.
   - Kompleksitas ruang: $O(\text{capacity})$.
 
 ### 4.3 Package `stack`
-- **`Stack`**: Implementasi Stack berbasis Singly Linked List untuk karakter (`char`).
-  - `push(char)`, `pop()`, `peek()`, `isEmpty()`: $O(1)$.
-- **`InfixToPostfix`**: Mengonversi ekspresi infix menjadi postfix menggunakan `Stack` dengan aturan presedensi operator (`+`/`-` = 1, `*`/`/` = 2, `^` = 3, asosiatif kanan untuk `^`) dan validasi tanda kurung.
-  - Kompleksitas waktu & ruang: $O(n)$ terhadap panjang string input.
+- **`Stack`**: Stack berbasis Singly Linked List untuk karakter (`char`) dengan `push`, `pop`, `peek`, dan `isEmpty` pada $O(1)$.
+- **`InfixToPostfix`**: Konverter ekspresi aritmatika infix ke postfix menggunakan `Stack` dengan aturan presedensi operator (`+`/`-` = 1, `*`/`/` = 2, `^` = 3, asosiatif kanan untuk `^`) serta validasi tanda kurung. Kompleksitas waktu dan ruang $O(n)$.
 
 ### 4.4 Package `sorting`
 Seluruh algoritma pengurutan beroperasi pada Singly Linked List bertipe `int` (`sorting.Node`):
@@ -64,25 +78,35 @@ Seluruh algoritma pengurutan beroperasi pada Singly Linked List bertipe `int` (`
 
 ### 4.5 Package `tree`
 - **`Node`**: Menyimpan `char data`, `Node left`, dan `Node right`.
-- **`PreOrder`**, **`InOrder`**, **`PostOrder`**: Masing-masing menyediakan method statis `tampilkan(Node root)` untuk traversal rekursif dengan kompleksitas waktu $O(n)$ dan kompleksitas ruang $O(h)$ ($h$ = tinggi pohon).
+- **`PreOrder`**, **`InOrder`**, **`PostOrder`**: Method statis `tampilkan(Node root)` untuk traversal rekursif dengan kompleksitas waktu $O(n)$ dan ruang $O(h)$ ($h$ = tinggi pohon).
 
 ### 4.6 Package `graph`
-- **`Edge`**: Menyimpan tujuan (`String tujuan`) dan bobot jarak (`int jarakKm`).
-- **`GraphPeta`**: Implementasi Weighted Undirected Graph berbasis `Map<String, List<Edge>>`.
+- **`Edge`**: Menyimpan simpul tujuan (`String tujuan`) dan bobot jarak (`int jarakKm`).
+- **`GraphPeta`**: Weighted Undirected Graph berbasis Adjacency List (`Map<String, List<Edge>>`).
   - `tambahJalur(String, String, int)`: $O(1)$.
   - `cetakPeta()`: $O(V + E)$.
   - `cariRuteTerpendek(String, String)`: Algoritma Dijkstra dengan `PriorityQueue`, kompleksitas waktu $O((V + E) \log V)$ dan ruang $O(V + E)$.
 
-## 5. Perbaikan Bug dari Kode Asal
+---
 
-Pada `SinglyLinkedList.java` di folder asal `Linkedlist/`, ditemukan beberapa kondisi yang berpotensi menyebabkan *infinite loop* atau *NullPointerException*:
-1. **`append(Object data)` saat list kosong (`head == null`)**: Sebelumnya tidak memiliki `return` atau blok `else`, sehingga setelah `head = newNode; tail = newNode;`, kode tetap mengeksekusi `tail.next = newNode;` yang membuat node menunjuk ke dirinya sendiri (*self-loop*). Sudah diperbaiki dengan menambahkan `return;` pada kondisi `head == null`.
-2. **`prepend(Object data)` saat list kosong**: `tail` sebelumnya tetap `null`. Sudah diperbaiki dengan memperbarui `tail = newNode` jika `tail == null`.
-3. **`insertAt(int index, Object data)` pada `index == 0`**: Sebelumnya memanggil `prepend(data)` tanpa `return`, sehingga node disisipkan dua kali. Sudah diperbaiki dengan `return;` setelah `prepend(data)` serta pengecekan batas `current == null`.
-4. **`removeHead()` dan `removeTail()` saat elemen terakhir dihapus**: Memastikan `tail` ikut di-set ke `null` saat list menjadi kosong atau diperbarui ke node terakhir yang baru.
+## 5. Perbaikan Bug dari Implementasi Awal
 
-## 6. Kompilasi & Verifikasi
+Pada `SinglyLinkedList.java` di folder asal `Linkedlist/`, ditemukan dan diperbaiki 4 kondisi *edge case*:
+1. **`append(Object data)` saat list kosong (`head == null`)**: Sebelumnya tidak memiliki `return`, sehingga `tail.next = newNode` menyebabkan *self-loop*. Diperbaiki dengan `return;` pada kondisi `head == null`.
+2. **`prepend(Object data)` saat list kosong**: `tail` sebelumnya tetap `null`. Diperbaiki dengan memperbarui `tail = newNode` jika `tail == null`.
+3. **`insertAt(int index, Object data)` pada `index == 0`**: Sebelumnya memanggil `prepend(data)` tanpa `return`, sehingga node disisipkan dua kali. Diperbaiki dengan `return;` serta validasi batas `current == null`.
+4. **`removeHead()` dan `removeTail()` saat elemen terakhir dihapus**: Memastikan `tail` di-set ke `null` saat list kosong atau diperbarui ke node terakhir yang baru.
 
-- **Lingkungan Kompilasi:** Java `25.0.4.1` (`javac 25.0.4.1`).
-- **Perintah Kompilasi:** `javac -d out -encoding UTF-8 <seluruh file .java>` — seluruh class pada package `linkedlist`, `queue`, `stack`, `sorting`, `tree`, `graph`, dan `demo` dikompilasi ke folder `out/` tanpa error.
-- **Pengujian Demo:** Seluruh demo (`demo.MainLinkedList`, `demo.MainQueue`, `demo.MainStack`, `demo.MainSort`, `demo.MainTree`, `demo.MainGraph`) dijalankan dan berjalan normal sesuai hasil yang diharapkan.
+---
+
+## 6. Pengemasan, Kompilasi & Verifikasi
+
+- **Kompilasi:** `javac -d out -encoding UTF-8 <seluruh file .java>` pada `JDK 25.0.4.1` berhasil mengompilasi seluruh package (`linkedlist`, `queue`, `stack`, `sorting`, `tree`, `graph`, `demo`) tanpa error.
+- **Distribusi JAR:** Seluruh 6 package library dikemas ke dalam `AlgoDat_Febry.jar` (16.507 bytes) dan diuji eksekusinya melalui classpath (`java -cp "AlgoDat_Febry.jar;out" demo.MainGraph`).
+- **Hasil Pengujian Demo:**
+  - `demo.MainLinkedList`: Operasi `append`, `searchArchon("Zhongli")`, `removeHead`, dan `removeTail` berjalan sesuai spesifikasi.
+  - `demo.MainQueue`: Operasi `enqueue`, deteksi penuh (`Antrean penuh!`), `peek`, `dequeue`, dan `getSize` berjalan normal.
+  - `demo.MainStack`: Operasi `push`, `peek`, `pop`, dan `InfixToPostfix.convert("(A+B)*C-D/E^F")` menghasilkan `AB+C*DEF^/-`.
+  - `demo.MainSort`: Keenam algoritma (`Bubblesort`, `SelectionSort`, `InsertionSort`, `ShellSort`, `MergeSort`, `QuickSort`) mengurutkan `[42, 17, 8, 99, 23, 5]` menjadi `5 -> 8 -> 17 -> 23 -> 42 -> 99 -> null`.
+  - `demo.MainTree`: Traversal ekspresi `((A+B)*(C-D))` menghasilkan Pre-order `* + A B - C D`, In-order `A + B * C - D`, dan Post-order `A B + C D - *`.
+  - `demo.MainGraph`: Pencarian rute terpendek Dijkstra dari `Praya` ke `Mataram` menghasilkan `Praya -> Jonggat -> Kuripan -> Mataram` dengan total jarak `33 km`.
